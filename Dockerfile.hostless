@@ -1,0 +1,21 @@
+# Hostless.cloud direct worker image.
+# The upstream application image remains the single source of application code.
+FROM nousresearch/hermes-agent:main
+
+USER root
+COPY --chmod=0755 docker/hostless-worker.sh /opt/hermes/docker/hostless-worker.sh
+
+ENV HERMES_HOME=/tmp/hermes-data \
+    HERMES_WRITE_SAFE_ROOT=/tmp/hermes-data \
+    HOME=/tmp/hermes-data \
+    TMPDIR=/tmp \
+    XDG_RUNTIME_DIR=/tmp/hermes-runtime \
+    MALLOC_ARENA_MAX=2 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+USER hermes
+WORKDIR /tmp/hermes-data
+
+ENTRYPOINT ["/opt/hermes/docker/hostless-worker.sh"]
+CMD ["gateway", "run"]
